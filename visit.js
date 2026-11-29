@@ -72,20 +72,54 @@
 
   /* ---------- 2. 送信（送りっぱなし） ---------- */
   var profile = { userId: '', displayName: '' };
+  // 名前を受け取れなかったときの切り分け用（受信ログに残るだけ。2026-11-29：店頭QRで名前が届かない端末が14台中5台あった）
+  //   init＝LINEへの接続（wait：まだ／ok／nosdk）　login＝LINEにログイン済みか　prof＝名前の取得（ok／err:理由）　ctx＝開いた場所の種類
+  var diag = { init: 'wait', login: '', prof: '', ctx: '' };
+  var sentEnter = null;   // 最後に送った入店（どの店舗に、IDと名前を付けて送れたか）
+  function errCode(e) { try { return String((e && (e.code || e.message)) || 'err').replace(/[^\w.-]/g, '_').slice(0, 24); } catch (x) { return 'err'; } }
+  function osName() { try { var ua = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(ua) ? 'ios' : (/Android/.test(ua) ? 'android' : 'other'); } catch (e) { return ''; } }
+  function diagText() { return [osName(), inLine() ? 'in' : 'ex', 'i:' + diag.init, 'l:' + diag.login, 'p:' + diag.prof, 'c:' + diag.ctx].join('|'); }
+  function upgrade() {   // 入店を送ったあとでIDや名前が届いたら、同じ入店をもう一度送る（記録先が同じ来店の行に書き足す）
+    try {
+      if (!sentEnter || currentCode() !== sentEnter.code) return;
+      if ((profile.userId && !sentEnter.id) || (profile.displayName && !sentEnter.name)) send('enter', sentEnter.code);
+    } catch (e) {}
+  }
+  function useContextId() {   // 名前の取得に失敗しても、LINEのIDだけは受け取る
+    try {
+      var c = liff.getContext && liff.getContext();
+      if (!profile.userId && c && c.userId) { profile.userId = c.userId; upgrade(); }
+    } catch (e) {}
+  }
+  function fetchProfile(retry) {
+    liff.getProfile().then(function (p) {
+      diag.prof = 'ok';
+      profile.userId = (p && p.userId) || profile.userId; profile.displayName = (p && p.displayName) || '';
+      upgrade();
+    }).catch(function (e) {
+      diag.prof = 'err:' + errCode(e);
+      if (retry > 0) setTimeout(function () { fetchProfile(retry - 1); }, 1500);   // 1回だけやり直す
+      else useContextId();
+    });
+  }
   function loadProfile() {
     try {
-      if (!window.liff || !liff.ready) return;
+      if (!window.liff || !liff.ready) { diag.init = 'nosdk'; return; }
       liff.ready.then(function () {
-        if (liff.isLoggedIn && liff.isLoggedIn()) {
-          return liff.getProfile().then(function (p) { profile.userId = p.userId || ''; profile.displayName = p.displayName || ''; });
-        }
-      }).catch(function () {});
-    } catch (e) {}
+        diag.init = 'ok';
+        var logged = false;
+        try { logged = !!(liff.isLoggedIn && liff.isLoggedIn()); } catch (e) {}
+        diag.login = logged ? '1' : '0';
+        try { var c = liff.getContext && liff.getContext(); diag.ctx = (c && c.type) || ''; } catch (e) {}
+        if (logged) { fetchProfile(1); setTimeout(useContextId, 4000); }   // 4秒たっても名前が来なければ、IDだけ先に使う
+      }).catch(function (e) { diag.init = 'err:' + errCode(e); });
+    } catch (e) { diag.init = 'ex'; }
   }
   function send(type, code, extra) {
     if (!API || !code) return;
-    var body = { action: type, store: code, clientId: clientId(), userId: profile.userId, displayName: profile.displayName, eventId: uid(), source: (qrStore() === code ? 'qr' : 'select') };
+    var body = { action: type, store: code, clientId: clientId(), userId: profile.userId, displayName: profile.displayName, eventId: uid(), source: (qrStore() === code ? 'qr' : 'select'), d: diagText() };
     if (extra) for (var k in extra) body[k] = extra[k];
+    if (type === 'enter') { sentEnter = { code: code, id: !!profile.userId, name: !!profile.displayName }; }
     try {
       fetch(API, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).catch(function () {});
     } catch (e) {}
