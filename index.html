@@ -436,6 +436,10 @@ a.btn{text-decoration:none}
 .bcrow{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:6px;font-size:.85rem}
 .bcnm{font-weight:600}.bcpr{flex:none;color:var(--blue-dk);font-weight:700}
 .bcsvg{display:block;width:100%;max-width:210px;height:auto;margin:0 auto;background:#fff}
+.btn-line{background:#06C755;color:#fff;border-color:#06C755}
+.nolines{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.nolines summary{font-size:.8rem;color:var(--muted);cursor:pointer;margin-bottom:8px}
+.nolines .btn{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -489,7 +493,7 @@ chatPh:['困っていることを入力（例：金具が開きません）','Ty
 send:['送信','Send','보내기','发送','發送'],
 photo:['写真','Photo','사진','照片','照片'],
 sent:['スタッフに送信しました。','Sent to staff.','직원에게 보냈습니다.','已发送给店员。','已傳送給店員。'],
-sentWith:['メールに自動で入る情報','Added to your email automatically','이메일에 자동으로 들어가는 정보','邮件中自动填写的信息','郵件中自動填寫的資訊'],
+sentWith:['LINEに自動で入る情報','Added to your LINE message automatically','LINE에 자동으로 들어가는 정보','LINE中自动填写的信息','LINE中自動填寫的資訊'],
 done:['完成です！','All done!','완성입니다!','完成啦！','完成囉！'],
 doneSub:['世界に1つの作品ができました。','Your one-of-a-kind piece is ready.','세상에 하나뿐인 작품이 완성되었습니다.','您独一无二的作品完成了。','您獨一無二的作品完成了。'],
 toCheckout:['お会計へ','Go to payment','결제로','去结账','去結帳'],
@@ -505,6 +509,10 @@ partsInfo:['お好きなパーツを20個選んで、お会計へお進みくだ
 studentHook:['学割プランはフックタイプのみです。','The student plan is hook-type only.','학생 할인 플랜은 후크 타입만 가능합니다.','学生套餐仅限挂钩款。','學生方案僅限掛鉤款。'],
 caution:['注意','Caution','주의','注意','注意'],
 mailLead:['困っていることをメールでスタッフに質問できます。下のボタンを押すとメールアプリが開きます。','You can ask our staff by email. Tap the button below to open your mail app.','곤란한 점을 이메일로 직원에게 질문할 수 있습니다. 아래 버튼을 누르면 메일 앱이 열립니다.','可以通过电子邮件向店员提问。点击下方按钮即可打开邮件应用。','可以透過電子郵件向店員提問。點擊下方按鈕即可打開郵件App。'],
+lineLead:['困っていることをLINEでスタッフに質問できます。下のボタンを押すとLINEが開き、店舗・体験・工程が入力された状態になります。','Ask our staff on LINE. Tap the button to open LINE with your shop, activity and step already filled in.','LINE으로 직원에게 질문할 수 있어요. 아래 버튼을 누르면 LINE이 열리고 매장·체험·공정이 입력된 상태가 됩니다.','可以通过LINE向店员提问。点击下方按钮会打开LINE，并自动填好店铺、体验和步骤。','可以透過LINE向店員提問。點擊下方按鈕會開啟LINE，並自動填好店鋪、體驗和步驟。'],
+lineBtn:['LINEで質問する','Ask on LINE','LINE으로 질문하기','用LINE提问','用LINE提問'],
+lineNote:['送信すると、スタッフからLINEでお返事します。写真もLINEで送れます。','Our staff will reply on LINE. You can also send photos.','보내면 직원이 LINE으로 답변드려요. 사진도 보낼 수 있어요.','发送后，店员会通过LINE回复您，也可以发送照片。','傳送後，店員會透過LINE回覆您，也可以傳送照片。'],
+noLine:['LINEをお持ちでない方はこちら（メール）','No LINE? Ask by email','LINE이 없으신 분은 이메일로','没有LINE的话请用邮件','沒有LINE的話請用郵件'],
 mailBtn:['メールで質問する','Ask by email','이메일로 질문하기','发邮件提问','寄信提問'],
 mailPhoto:['写真があるときは、メールアプリで添付してください。メールアプリが開かないときは、下のアドレスに送ってください。','If you have a photo, attach it in your mail app. If the mail app doesn’t open, send to the address below.','사진이 있으면 메일 앱에서 첨부해 주세요. 메일 앱이 열리지 않으면 아래 주소로 보내 주세요.','如有照片，请在邮件应用中添加附件。若邮件应用无法打开，请发送至以下地址。','如有照片，請在郵件App中加入附件。若郵件App無法打開，請寄至以下地址。'],
 mailReply:['スタッフからメールでお返事します。','Our staff will reply by email.','직원이 이메일로 답변드립니다.','店员会通过邮件回复您。','店員會透過郵件回覆您。'],
@@ -521,7 +529,7 @@ thanksSub:['またのお越しをお待ちしています。','We hope to see yo
 restart:['最初に戻る','Back to start','처음으로','回到首页','回到首頁'],
 guideSoon:['この体験の作り方ガイドは準備中です。わからないことは、スタッフに相談してください。','A step-by-step guide for this experience is coming soon. Please ask staff if you need help.','이 체험의 가이드는 준비 중입니다. 궁금한 점은 직원에게 문의해 주세요.','此体验的制作指南正在准备中。如有疑问，请咨询店员。','此體驗的製作指南正在準備中。如有疑問，請詢問店員。'],
 flowerInfo:['お好きなお花を選んで、お会計へお進みください。','Choose your favorite flowers, then go to payment.','원하는 꽃을 골라 결제로 진행해 주세요.','请挑选您喜欢的花，然后去结账。','請挑選您喜歡的花，然後去結帳。'],
-coinInfo:['コインリングは、スタッフと一緒に作るワークショップです。近くのスタッフに声をかけてください。見当たらないときは「スタッフに相談」からメールでご連絡ください。','Coin rings are made together with our staff. Please speak to a nearby staff member. If no one is around, tap “Ask staff” to email us.','코인 링은 직원과 함께 만드는 워크숍입니다. 가까운 직원에게 말씀해 주세요. 직원이 보이지 않으면 「직원에게 문의」에서 이메일로 연락해 주세요.','硬币戒指是与店员一起制作的工作坊。请向附近的店员打招呼。如果找不到店员，请点击“咨询店员”发邮件联系我们。','硬幣戒指是與店員一起製作的工作坊。請向附近的店員打招呼。如果找不到店員，請點擊「詢問店員」寄信聯絡我們。'],
+coinInfo:['コインリングは、スタッフと一緒に作るワークショップです。近くのスタッフに声をかけてください。見当たらないときは「スタッフに相談」からLINEでご連絡ください。','Coin rings are made together with our staff. Please speak to a nearby staff member. If no one is around, tap “Ask staff” to message us on LINE.','코인 링은 직원과 함께 만드는 워크숍입니다. 가까운 직원에게 말씀해 주세요. 직원이 보이지 않으면 「직원에게 문의」에서 LINE으로 연락해 주세요.','硬币戒指是与店员一起制作的工作坊。请向附近的店员打招呼。如果找不到店员，请点击“咨询店员”通过LINE联系我们。','硬幣戒指是與店員一起製作的工作坊。請向附近的店員打招呼。如果找不到店員，請點擊「詢問店員」透過LINE聯絡我們。'],
 scrollLead:['全{t}工程です。下にスクロールしながら進めてください。','{t} steps. Scroll down as you go.','총 {t}단계입니다. 아래로 스크롤하며 진행해 주세요.','共{t}个步骤，请向下滑动依次进行。','共{t}個步驟，請向下滑動依序進行。'],
 allDone:['完成したら、お会計へ','Finished? Go to payment','완성했으면 결제로','完成后去结账','完成後去結帳'],
 finishedMaking:['作り終わったら次へ','Finished? Next','다 만들었으면 다음','制作完成后点下一步','製作完成後點下一步'],
@@ -1125,6 +1133,8 @@ function mailParts(q){const st=curStore(),steps=S.screen==='guide'?guideSteps():
  const subj='【Liko 体験ガイド】ご質問（'+(st?st.ja:'')+'）';
  return {subj,body:lines.join('\n')};}
 function mailHref(q){const m=mailParts(q);return 'mailto:'+MAIL+'?subject='+encodeURIComponent(m.subj)+'&body='+encodeURIComponent(m.body)}
+const LINE_ID='@247jkaot';
+function lineHref(q){const m=mailParts(q);return 'https://line.me/R/oaMessage/'+encodeURIComponent(LINE_ID)+'/?'+encodeURIComponent('【Liko 体験ガイドからの質問】\n'+m.body)}
 function mailText(q){const m=mailParts(q);return '宛先：'+MAIL+'\n件名：'+m.subj+'\n\n'+m.body}
 function sheetChat(){
  const steps=S.screen==='guide'?guideSteps():null;const fromStep=UI.sheet==='ask'&&steps&&steps[S.step]&&steps[S.step].faq;
@@ -1135,12 +1145,11 @@ function sheetChat(){
  <div class="sheet-bd">
  ${fromStep?`<div class="small" style="margin-bottom:6px">${t('faq')}</div><div class="faq"><div class="q">${tr(s.faq[0])}</div><div class="a">${tr(s.faq[1])}</div></div>
    ${!UI.faqOpen?`<button class="btn btn-out" data-a="faqNo">${t('notSolved')}</button>`:''}`:''}
- ${showCompose?`<p style="font-size:.9rem;margin:8px 0 4px">${t('mailLead')}</p>${ctxTags()}
+ ${showCompose?`<p style="font-size:.9rem;margin:8px 0 4px">${t('lineLead')}</p>${ctxTags()}
    <textarea id="msg" class="mailq" placeholder="${t('chatPh')}" rows="3"></textarea>
-   <a class="btn btn-pri" id="mailbtn" target="_blank" rel="noopener" href="${esc(mailHref(''))}">✉ ${t('mailBtn')}</a>
-   <p class="small" style="margin:10px 0 4px">${t('mailPhoto')}</p>
-   <div class="mailaddr"><span>${MAIL}</span><button data-a="copyMail">${UI.copied==='addr'?t('copied'):t('copy')}</button></div>
-   <p class="small" style="margin:8px 0 0">${t('mailReply')}</p>`:''}
+   <a class="btn btn-line" id="linebtn" target="_blank" rel="noopener" href="${esc(lineHref(''))}">${t('lineBtn')}</a>
+   <p class="small" style="margin:8px 0 0">${t('lineNote')}</p>
+   `:''}
  </div>
  <div class="sheet-ft"><button class="btn btn-ghost" data-a="closeSheet">‹ ${t('backToStep')}</button></div>
  </div></div>`;
@@ -1158,7 +1167,7 @@ function render(){const _y=window.scrollY;
  if(UI.zoom)html+=`<div class="zoom" data-a="unzoom"><button class="x" data-a="unzoom" aria-label="close">×</button>${UI.zoom}</div>`;
  document.getElementById('app').innerHTML=html;
  const f=document.getElementById('file');
- const mq=document.getElementById('msg'),mb=document.getElementById('mailbtn');if(mq&&mb)mq.oninput=()=>{mb.href=mailHref(mq.value)};
+ const mq=document.getElementById('msg'),mb=document.getElementById('mailbtn'),lb=document.getElementById('linebtn');if(mq)mq.oninput=()=>{if(mb)mb.href=mailHref(mq.value);if(lb)lb.href=lineHref(mq.value)};
  if(f)f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{UI.pending=r.result;render()};r.readAsDataURL(file)};
  fitAll();
  if(window.scrollY!==_y)window.scrollTo(0,_y);
@@ -1203,7 +1212,7 @@ document.addEventListener('click',ev=>{
   case 'closeSheet':UI.sheet=null;UI.copied=false;render();break;
   case 'rmImg':UI.pending=null;render();break;
   case 'copyBody':
-  case 'copyMail':{const kind=a==='copyBody'?'body':'addr';const v0=document.getElementById('msg');const txt=kind==='addr'?MAIL:mailText(v0?v0.value:'');const done=()=>{UI.copied=kind;const v=document.getElementById('msg');const keep=v?v.value:'';render();const v2=document.getElementById('msg');if(v2){v2.value=keep;document.getElementById('mailbtn').href=mailHref(keep)}setTimeout(()=>{UI.copied=false},2000)};try{navigator.clipboard.writeText(txt).then(done,()=>{})}catch(e){}break}
+  case 'copyMail':{const kind=a==='copyBody'?'body':'addr';const v0=document.getElementById('msg');const txt=kind==='addr'?MAIL:mailText(v0?v0.value:'');const done=()=>{UI.copied=kind;const v=document.getElementById('msg');const keep=v?v.value:'';render();const v2=document.getElementById('msg');if(v2){v2.value=keep;document.getElementById('mailbtn').href=mailHref(keep);const l2=document.getElementById('linebtn');if(l2)l2.href=lineHref(keep)}setTimeout(()=>{UI.copied=false},2000)};try{navigator.clipboard.writeText(txt).then(done,()=>{})}catch(e){}break}
   case 'send':{const ta=document.getElementById('msg');const v=ta.value.trim();if(!v&&!UI.pending)return;
    S.chat.push({from:'me',text:v,img:UI.pending});UI.pending=null;
    if(window.liff&&liff.isInClient&&liff.isInClient()){
