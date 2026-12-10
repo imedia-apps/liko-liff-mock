@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Liko 混雑状況</title>
+<style>
+/* お客さま向けの混雑状況（全店の一覧）。出すのは段階だけ。人数は出さない
+   記録先は config.js の window.LIKO_KONZATSU.api（空なら同じサーバーの /api＝手元の確認用） */
+:root{
+  --bg:#f7f8fa; --fg:#1a1d24; --card:#fff; --line:#e6e8ec; --muted:#6b7280;
+  --ok:#15803d; --ok-bg:#e7f4ec; --warn:#b45309; --warn-bg:#fdf1d6; --busy:#c0392b; --busy-bg:#fbe9e6;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Meiryo",sans-serif;font-feature-settings:"palt";-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.5}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px calc(28px + env(safe-area-inset-bottom))}
+.lead{font-size:16px;font-weight:700;margin:0 0 18px;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:center;letter-spacing:.02em}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px;padding:0 2px}
+.top h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.02em}
+.top .at{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;overflow:hidden}
+.card h2{font-size:12px;font-weight:600;color:var(--muted);margin:0;padding:10px 18px;background:#fafbfc;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border-bottom:0}
+.row .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{flex:none;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.free{background:var(--ok-bg);color:var(--ok)}
+.pill.mid{background:var(--warn-bg);color:var(--warn)}
+.pill.busy{background:var(--busy-bg);color:var(--busy)}
+.empty{padding:28px 18px;text-align:center;color:var(--muted);font-size:13px}
+.empty.err{color:var(--busy)}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <p class="lead">Likoは全店予約不要です</p>
+  <div class="top"><h1>混雑状況</h1><span class="at" id="at"></span></div>
+  <div id="main"><div class="card"><div class="empty">読み込んでいます</div></div></div>
+</div>
+<script>
+(function(){
+  var CFG = window.LIKO_KONZATSU || {};
+  var API = CFG.api || '/api';
+  var REFRESH_MS = 60 * 1000;   // 記録側も結果を1分使い回すので、これより短くしても変わらない
+  var LABEL = { free:'余裕あり', mid:'やや混雑', busy:'混雑' };
+  var last = null;
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function shop(n){ n = String(n == null ? '' : n); return n.indexOf('店') >= 0 ? n : n + '店'; }
+  function p2(n){ return (n < 10 ? '0' : '') + n; }
+  function hm(ms){ var d = new Date(Number(ms) + 9 * 3600000); return p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()); }   // 日本時間
+
+  function render(data){
+    var stores = (data && data.stores || []).filter(function(s){ return LABEL[s.level]; });
+    var main = document.getElementById('main');
+    if(!stores.length){ main.innerHTML = '<div class="card"><div class="empty">表示できる店舗がありません</div></div>'; return; }
+    var areas = [];
+    stores.forEach(function(s){ if(areas.indexOf(s.area) < 0) areas.push(s.area); });
+    main.innerHTML = areas.map(function(a){
+      return '<div class="card"><h2>' + esc(a) + '</h2>' + stores.filter(function(s){ return s.area === a; }).map(function(s){
+        return '<div class="row"><span class="nm">' + esc(shop(s.name)) + '</span><span class="pill ' + s.level + '">' + LABEL[s.level] + '</span></div>';
+      }).join('') + '</div>';
+    }).join('');
+    document.getElementById('at').textContent = data.at ? hm(data.at) + ' 更新' : '';
+  }
+  function load(){
+    fetch(API + '?action=public', { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(!j || j.ok !== true || !j.data) throw new Error('ng');
+        last = j.data; render(last);
+      })
+      .catch(function(){
+        // 読み込みに失敗したとき：前に出していた内容があればそのまま残す。無ければ失敗を出す
+        if(!last) document.getElementById('main').innerHTML = '<div class="card"><div class="empty err">読み込めませんでした</div></div>';
+      });
+  }
+  load();
+  setInterval(function(){ if(!document.hidden) load(); }, REFRESH_MS);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) load(); });
+})();
+</script>
+</body>
+</html>
