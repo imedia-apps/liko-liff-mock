@@ -18,6 +18,7 @@
   --free-bg:#E9EFE8; --free-fg:#4B6649;
   --mid-bg:#F8EFD9;  --mid-fg:#85641A;
   --busy-bg:#F7E3DE; --busy-fg:#A24B3B;
+  --closed-bg:#EEEAE4; --closed-fg:#62686E;
   --serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
   --sans:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
 }
@@ -40,6 +41,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-
 .badge.free{background:var(--free-bg);color:var(--free-fg)}
 .badge.mid{background:var(--mid-bg);color:var(--mid-fg)}
 .badge.busy{background:var(--busy-bg);color:var(--busy-fg)}
+.badge.closed{background:var(--closed-bg);color:var(--closed-fg)}
 .empty{padding:28px 18px;text-align:center;color:var(--muted);font-size:13px}
 .empty.err{color:var(--busy-fg)}
 </style>
@@ -57,7 +59,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-
   var CFG = window.LIKO_KONZATSU || {};
   var API = CFG.api || '/api';
   var REFRESH_MS = 60 * 1000;   // 記録側も結果を1分使い回すので、これより短くしても変わらない
-  var LABEL = { free:'余裕あり', mid:'やや混雑', busy:'混雑' };
+  var LABEL = { free:'余裕あり', mid:'やや混雑', busy:'混雑', closed:'営業時間外' };   // closed＝営業時間の外（記録側が時刻で決める）
   var last = null;
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
