@@ -592,7 +592,7 @@ const STORES=[
  {id:'kobe',r:'osaka',ja:'神戸元町',ro:'Kobe Motomachi',zh:'神户元町',s:'n',e:['flower','scent']},
  {id:'kyoto',r:'osaka',ja:'京都',ro:'Kyoto',s:'y',e:['chain','flower','canvas']},
  {id:'gion',r:'osaka',ja:'祇園',ro:'Gion',zh:'祇园',s:'n',e:['flower','snake']},
- {id:'shibuya-main',r:'tokyo',ja:'渋谷本店',ro:'Shibuya Main Store',zh:'涩谷总店',zht:'澀谷總店',s:'y',e:['snake','spray']},
+ {id:'shibuya-main',r:'tokyo',ja:'渋谷本店',ro:'Shibuya Main Store',zh:'涩谷总店',zht:'澀谷總店',s:'y',e:['snake','spray','scent']},
  {id:'shibuya',r:'tokyo',ja:'渋谷',ro:'Shibuya',zh:'涩谷',zht:'澀谷',s:'n',e:['snake']},
  {id:'shibuya2',r:'tokyo',ja:'渋谷2号',ro:'Shibuya No.2',zh:'涩谷2号店',zht:'澀谷2號店',s:'n',e:['snake']},
  {id:'ikebukuro',r:'tokyo',ja:'池袋',ro:'Ikebukuro',s:'n',e:['flower','snake','canvas']},
@@ -602,7 +602,7 @@ const STORES=[
  {id:'sakae',r:'other',ja:'名古屋栄',ro:'Nagoya Sakae',s:'n',e:['flower','snake']},
  {id:'nagoya-station',r:'other',ja:'名古屋駅前',ro:'Nagoya Station',zh:'名古屋站前',zht:'名古屋站前',s:'n',e:['flower','snake','iron']},
  {id:'yokohama2',r:'tokyo',ja:'横浜2号店',ro:'Yokohama No.2',zh:'横滨2号店',zht:'橫濱2號店',s:'n',e:['flower','snake']},
- {id:'yokohama1',r:'tokyo',ja:'横浜1号店（中華街）',ro:'Yokohama No.1 (Chinatown)',zh:'横滨1号店（中华街）',zht:'橫濱1號店（中華街）',s:'s',e:['snake','flower','chain','iron']},
+ {id:'yokohama1',r:'tokyo',ja:'横浜1号店（中華街）',ro:'Yokohama No.1 (Chinatown)',zh:'横滨1号店（中华街）',zht:'橫濱1號店（中華街）',s:'s',e:['snake','flower','chain','spray']},
  {id:'hiroshima',r:'west',ja:'広島',ro:'Hiroshima',zh:'广岛',zht:'廣島',s:'n',e:['snake','scent','spray']},
  {id:'tenjin',r:'west',ja:'福岡天神',ro:'Fukuoka Tenjin',zh:'福冈天神',zht:'福岡天神',s:'n',e:['snake','iron']},
 ];
@@ -1154,6 +1154,37 @@ function sheetChat(){
  <div class="sheet-ft"><button class="btn btn-ghost" data-a="closeSheet">‹ ${t('backToStep')}</button></div>
  </div></div>`;
 }
+
+/* ============ スプレッドシート連携（店舗・メニュー・バーコード） ============ */
+const SHEET_ID='1RIscbE1obhWgLvA5-ejOEe2YeJTrSb-eIO1svHf47UQ';
+const EXP_KEYS=[['お花','flower'],['スネーク','snake'],['キャンバス','canvas'],['キーボード','keyboard'],['チェーン','chain'],['香り','scent'],['メガネ','glasses'],['アイロン','iron'],['コイン','coin'],['スプレー','spray'],['グッズ','goods']];
+const expKey=h=>{h=String(h||'');const m=EXP_KEYS.find(([k])=>h.includes(k));return m?m[1]:null};
+const AREA_MAP={'関西':'osaka','関東':'tokyo','愛知':'other','中国・九州':'west'};
+const STAFF_MAP={'スタッフ在籍':'y','時々スタッフ在籍':'s','無人・セルフ':'n'};
+function gviz(sheet){return new Promise((res,rej)=>{const cb='__liko'+Math.random().toString(36).slice(2);const sc=document.createElement('script');const tm=setTimeout(()=>{cleanup();rej('timeout')},8000);
+ function cleanup(){clearTimeout(tm);try{delete window[cb]}catch(e){window[cb]=undefined}sc.remove()}
+ window[cb]=r=>{cleanup();if(!r||r.status==='error'||!r.table)return rej('bad');const cols=r.table.cols.map(c=>(c.label||'').trim());res(r.table.rows.map(row=>{const o=[];(row.c||[]).forEach((c,i)=>o[i]=c?c.v:null);return o}).map(v=>cols.map((_,i)=>v[i]===undefined?null:v[i])).concat([]).map(v=>({v,cols})))};
+ sc.onerror=()=>{cleanup();rej('load')};
+ sc.src='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?headers=1&sheet='+encodeURIComponent(sheet)+'&tqx=responseHandler:'+cb+'&t='+Date.now();
+ document.head.appendChild(sc)})}
+const str=v=>v==null?'':String(v).trim();
+async function loadSheet(){try{
+ const [sr,br]=await Promise.all([gviz('店舗'),gviz('バーコード')]);
+ if(sr.length){const cols=sr[0].cols,ci=f=>cols.findIndex(f);
+  const iId=ci(c=>c.includes('ID')),iNm=ci(c=>c.includes('店舗名')),iAr=ci(c=>c.includes('エリア')),iSt=ci(c=>c.includes('スタッフ')),iEn=ci(c=>c.includes('英語')),iZh=ci(c=>c.includes('簡体')),iZt=ci(c=>c.includes('繁体'));
+  const ex=cols.map((c,i)=>[i,expKey(c)]).filter(([i,k])=>k&&i!==iSt);
+  const old={};STORES.forEach(x=>old[x.id]=x);
+  const list=sr.map(({v})=>{const id=str(v[iId]),ja=str(v[iNm]);if(!id||!ja)return null;const o={id,ja,r:AREA_MAP[str(v[iAr])]||'osaka',ro:str(v[iEn])||ja,s:STAFF_MAP[str(v[iSt])]||'',e:ex.filter(([i])=>v[i]===true||str(v[i]).toUpperCase()==='TRUE').map(([,k])=>k)};
+   if(iZh>=0&&str(v[iZh]))o.zh=str(v[iZh]);if(iZt>=0&&str(v[iZt]))o.zht=str(v[iZt]);if(old[id]&&old[id].note)o.note=old[id].note;return o}).filter(Boolean);
+  if(list.length){STORES.length=0;list.forEach(x=>STORES.push(x))}}
+ if(br.length){const cols=br[0].cols,ci=f=>cols.findIndex(f);
+  const iEx=ci(c=>c.includes('体験')),iNm=ci(c=>c.includes('商品名')),iPr=ci(c=>c.includes('金額')),iCd=ci(c=>c.includes('バーコード')),iEn=ci(c=>c.includes('英語')),iKo=ci(c=>c.includes('韓国')),iZh=ci(c=>c.includes('中国'));
+  const nb={};br.forEach(({v})=>{const k=expKey(v[iEx]),ja=str(v[iNm]),code=str(v[iCd]).replace(/\D/g,'');const pr=Number(String(v[iPr]==null?'':v[iPr]).replace(/[^\d-]/g,''));if(!k||!ja||code.length!==13)return;
+   const en=str(v[iEn])||ja,ko=str(v[iKo])||ja,zh=str(v[iZh])||ja;(nb[k]=nb[k]||[]).push([L(ja,en,ko,zh),isNaN(pr)?0:pr,code])});
+  if(Object.keys(nb).length){if(!nb.keyboard&&nb.goods)nb.keyboard=nb.goods;Object.keys(BC).forEach(k=>delete BC[k]);Object.assign(BC,nb)}}
+ if(S.store&&!STORES.find(x=>x.id===S.store)){S.store=null;S.exp=null;S.plan=null;S.step=0;S.screen='store'}
+ readHash();render();
+}catch(e){/* 読み込めないときは内蔵データのまま表示 */}}
 function render(){const _y=window.scrollY;
  document.documentElement.lang=S.lang==='zhs'?'zh-Hans':S.lang==='zht'?'zh-Hant':S.lang;
  document.documentElement.classList.toggle('big',!!S.big);
@@ -1231,7 +1262,7 @@ function fitAll(){document.querySelectorAll('.btn,.fit').forEach(el=>{el.style.f
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fitAll,100)});
 if(document.fonts)document.fonts.ready.then(fitAll);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(UI.sheet||UI.zoom||UI.lang)){UI.sheet=null;UI.zoom=null;UI.lang=false;render()}});
-render();
+render();loadSheet();
 
 /* ====== LIFF連携（現行体験アプリから移植・LIFF ID 2008591537-j9q2LDLo＝(株)balibaliプロバイダー「Liko 体験アプリ」）
    通常ブラウザではinit失敗しても何も起きない（そのままWebアプリとして動く） */
