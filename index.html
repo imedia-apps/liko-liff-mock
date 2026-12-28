@@ -307,6 +307,7 @@ a.btn{text-decoration:none}
 @keyframes rise{0%{opacity:0;transform:translateY(8px)}40%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
 .rise{animation:rise 1.6s ease-out infinite}
 @keyframes drop{0%{opacity:0;transform:translateY(-14px)}25%{opacity:1}80%{opacity:1;transform:translateY(26px)}100%{opacity:0;transform:translateY(30px)}}
+s.was{color:#9A9A9A;font-weight:400;font-size:.85em;margin-right:2px}.saletag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#D98A7E;color:#fff;font-size:.62em;font-weight:700;vertical-align:middle;letter-spacing:.02em}
 .drop{animation:drop 1.8s ease-in infinite}
 @keyframes bagin{0%{opacity:0;transform:translateY(-50px)}20%{opacity:1;transform:translateY(-50px)}60%,100%{opacity:1;transform:translateY(0)}}
 @keyframes wrapin{0%{opacity:.2;transform:translateY(24px)}35%,100%{opacity:1;transform:translateY(0)}}
@@ -604,6 +605,7 @@ p_60:['60分プラン','60-minute plan','60분 플랜','60分钟套餐','60分�
 p_180:['180分プラン','180-minute plan','180분 플랜','180分钟套餐','180分鐘方案'],
 p_workshop:['スタッフと作るワークショップ','Workshop with staff','직원과 함께하는 워크숍','与店员一起的工作坊','與店員一起的工作坊'],
 n_unlimited:['パーツ付け放題','Add as many charms as you like','파츠 무제한','配件无限加','配件無限加'],
+n_free3:['パーツ3つまで無料・4つ目以降は1つ200円で追加できます','Up to 3 charms free; ¥200 each from the 4th','파츠 3개까지 무료・4개째부터 1개 200엔으로 추가 가능','最多3个配件免费，第4个起每个200日元可追加','最多3個配件免費，第4個起每個200日圓可追加'],
 n_parts20:['好きなパーツ20個','20 charms of your choice','원하는 파츠 20개','任选20个配件','任選20個配件'],
 n_perStem:['1本','per stem','1송이','每枝','每枝'],
 n_canvasSize:['キャンバスは大・小から選べます','Choose a large or small canvas','캔버스는 대·소 중 선택','画布可选大或小','畫布可選大或小'],
@@ -643,7 +645,7 @@ const STORES=[
 ];
 const EXP={
  flower:{t:['about',15],kind:'buy',plans:[{k:'p_perStem',p:'¥600〜',n:'n_perStem'}],x:['x_bouquet','x_bag']},
- snake:{t:['about',30],guide:'snake',plans:[{k:'p_general',p:'¥2,500'},{k:'p_student',p:'¥2,000'},{k:'p_unlimited',p:'¥3,500',n:'n_unlimited',pop:1},{k:'p_partsOnly',p:'¥1,500',n:'n_parts20',buy:1}]},
+ snake:{t:['about',30],guide:'snake',plans:[{k:'p_general',p:'¥2,500',n:'n_free3'},{k:'p_student',p:'¥2,000',n:'n_free3'},{k:'p_unlimited',p:'¥3,500',n:'n_unlimited',pop:1},{k:'p_partsOnly',p:'¥1,500',n:'n_parts20',buy:1}]},
  stone:{plans:[{k:'p_general',p:'¥3,500'},{k:'p_student',p:'¥3,000'}]},
  canvas:{t:['about',40],plans:[{k:'p_general',p:'¥4,500',n:'n_canvasSize'},{k:'p_student',p:'¥2,500',n:'n_smallOnly'}]},
  keyboard:{t:['about',45],plans:[{k:'p_flat',p:'¥500',n:'n_kb'}]},
@@ -1119,7 +1121,7 @@ function vPlan(){
  return `<div class="wrap"><section>${ctxBar()}
  <div class="exp-head"><button class="backbtn" data-a="toExp" aria-label="${t('back')}">‹</button>${icon(S.exp)}<div><div class="nm mincho">${t('e_'+S.exp)}</div><div class="small">${timeOf(e)}</div></div></div>
  ${e.kind==='staff'?`<div class="note">${t('coinInfo')}</div>`:`<p class="plan-h">${t('choosePlan')}<span class="small" style="font-weight:400">${t('taxIn')}</span></p>
- ${e.plans.map((p,i)=>`<button class="plan" data-plan="${i}" aria-pressed="${S.plan===i}"><span class="radio"></span><span class="pl"><span class="pn">${t(p.k)}${p.pop?`<span class="pop">${t('popular')}</span>`:''}</span>${p.n?`<span class="pd">${t(p.n)}</span>`:''}</span><span class="pp">${p.p}</span></button>`).join('')}
+ ${e.plans.map((p,i)=>`<button class="plan" data-plan="${i}" aria-pressed="${S.plan===i}"><span class="radio"></span><span class="pl"><span class="pn">${t(p.k)}${p.pop?`<span class="pop">${t('popular')}</span>`:''}</span>${p.n?`<span class="pd">${t(p.n)}</span>`:''}</span><span class="pp">${priceHTML(S.exp,p)}</span></button>`).join('')}
  ${e.x?`<div class="extras"><b>${t('extra')}</b>${e.x.map(k=>t(k)).join('<br>')}</div>`:''}`}
  <div class="sticky-cta"><button class="btn btn-pri" data-a="startPlan" ${S.plan==null&&e.kind!=='staff'?'disabled':''}>${e.kind==='staff'||e.kind==='buy'?t('next'):t('start')} →</button></div>
  </section></div>`;
@@ -1153,7 +1155,7 @@ function vGuide(){
   <div class="sh"><span class="sn">STEP ${i+1}</span><span class="of">${i+1} / ${steps.length}</span></div>
   <h3 class="big1">${sh?tr(sh):tr(st.title)}</h3>
   ${media}
-  ${st.info?`<p class="infobox">${tr(st.info)}</p>`:''}
+  ${st.info?`<p class="infobox">${tr(st.info)}${EXP[S.exp].guide==='snake'&&i===0&&curPlan()&&curPlan().n==='n_free3'?'<br>'+t('n_free3')+'。':''}</p>`:''}
   ${st.d&&st.warn?`<p class="warnbox"><b>⚠ ${t('caution')}</b>${tr(st.d)}</p>`:''}
   <details class="more"><summary>＋ ${t('more')}</summary>${more}</details>
   <button class="asklink" data-ask="${i}">💬 ${t('ask')}</button>
@@ -1187,13 +1189,18 @@ function ean13(code){const A=['0001101','0011001','0010011','0111101','0100011',
  const q=11,W=bits.length+q*2,H=50;let r='';for(let i=0;i<bits.length;i++)if(bits[i]==='1'){const guard=i<3||(i>=45&&i<50)||i>=92;r+=`<rect x="${q+i}" y="0" width="1" height="${guard?H+5:H}"/>`}
  return `<svg class="bcsvg" viewBox="0 0 ${W} ${H+16}" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges" role="img" aria-label="${code}"><rect width="${W}" height="${H+16}" fill="#fff"/><g fill="#000">${r}</g><text x="${W/2}" y="${H+14}" text-anchor="middle" font-family="monospace" font-size="9" fill="#000">${code}</text></svg>`}
 function yen(n){return (n<0?'-':'')+'¥'+Math.abs(n).toLocaleString('ja-JP')}
-function barcodes(exp){const list=BC[exp];if(!list)return '';return `<div class="bcbox"><p class="bchead">${t('bcHead')}</p><p class="small" style="margin:0 0 10px">${t('bcLead')}</p>${list.map(([nm,pr,c])=>`<div class="bc"><div class="bcrow"><span class="bcnm">${esc(tr(nm))}</span><span class="bcpr">${yen(pr)}</span></div>${ean13(c)}</div>`).join('')}</div>`}
+/* 期間限定価格（終了日を過ぎると自動で元に戻る） */
+const SALES=[{exp:'snake',k:'p_unlimited',until:'2027-01-05T00:00:00+09:00',was:3500,now:3000,code:'2000000000473',newCode:'2000000000497',tag:L("1/4まで","until Jan 4","1/4까지","至1/4")}];
+const saleFor=(exp,k)=>SALES.find(x=>x.exp===exp&&x.k===k&&Date.now()<Date.parse(x.until));
+const saleTag=x=>`<span class="saletag">${tr(x.tag)}</span>`;
+function priceHTML(exp,p){const x=p&&saleFor(exp,p.k);return x?`<s class="was">${yen(x.was)}</s> ${yen(x.now)}${saleTag(x)}`:p.p}
+function barcodes(exp){const list=BC[exp];if(!list)return '';return `<div class="bcbox"><p class="bchead">${t('bcHead')}</p><p class="small" style="margin:0 0 10px">${t('bcLead')}</p>${list.map(([nm,pr,c])=>{const x=SALES.find(x=>x.exp===exp&&Date.now()<Date.parse(x.until)&&(c===x.code||c===x.newCode));if(x){c=x.newCode;pr=x.now}return `<div class="bc"><div class="bcrow"><span class="bcnm">${esc(tr(nm))}</span><span class="bcpr">${x?`<s class="was">${yen(x.was)}</s> `:''}${yen(pr)}${x?saleTag(x):''}</span></div>${ean13(c)}</div>`}).join('')}</div>`}
 function vCheckout(){
  const p=curPlan();
  return `<div class="wrap"><section><p class="eyebrow">PAYMENT</p><h2 class="mincho">${t('checkout')}</h2>
  <div class="card"><div class="sum"><span class="k">${t('shop')}</span><span class="v">${esc(storeName(curStore()))}</span></div>
  <div class="sum"><span class="k">${t('yourExp')}</span><span class="v">${t('e_'+S.exp)}</span></div>
- ${p?`<div class="sum"><span class="k">${t('yourPlan')}</span><span class="v">${t(p.k)}</span>${p.p?`<span class="price">${p.p} <span class="small" style="font-weight:400">${t('taxIn')}</span></span>`:''}</div>`:''}
+ ${p?`<div class="sum"><span class="k">${t('yourPlan')}</span><span class="v">${t(p.k)}</span>${p.p?`<span class="price">${priceHTML(S.exp,p)} <span class="small" style="font-weight:400">${t('taxIn')}</span></span>`:''}</div>`:''}
  ${EXP[S.exp].x?`<p class="small" style="margin:0 0 12px">${EXP[S.exp].x.map(k=>t(k)).join(' ／ ')}</p>`:''}
  <p style="margin:0 0 6px;font-size:.95rem">${t('payLead')}</p><p class="small" style="margin:0">${t('payMethods')}</p></div>
  ${barcodes(S.exp)}
