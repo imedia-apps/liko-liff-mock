@@ -193,8 +193,8 @@ function setHtml(){const u=baseUrl()+'#r-'+restoreCode();
 function phoneHtml(){
   if(S.reg==='birth')return askBirth('あなたの');if(S.reg==='time')return askTime('');
   const inApp=/\bLine\/|Instagram|FBAN|FBAV/i.test(navigator.userAgent)?'<p style="background:#fff3c9;padding:12px 18px;text-align:center">右上や右下のメニューから「ブラウザで開く」を選んでください。このままだと登録が残らないことがあります。</p>':'';
-  if(!me)return inApp+`<section class="hero e1">${SCENES(2)}<div class="wrap"><h1>今日の運勢を<br>受け取る</h1><p>生年月日を一度登録すると、次からはチャームをかざすだけで見られます。</p></div></section><div class="wrap pad"><button class="btn" data-act="reg">生年月日を登録する</button><p class="small">お店で占った方は、店頭画面のQRを標準カメラで読み取ると、結果も一緒に持ち帰れます。</p><p class="small">登録内容はこのスマホの中だけに保存され、Likoには送信されません。</p></div>${foot}`;
-  const tabs=`<nav class="tabs">${[['today','今日'],['me','わたし'],['set','設定']].map(([k,n])=>`<button data-tab="${k}" aria-current="${tab===k}">${n}</button>`).join('')}</nav>`;
+  if(!me)return inApp+`<section class="hero e1">${SCENES(2)}<div class="wrap"><h1>今日の運勢を<br>受け取る</h1><p>最初に一度だけ、生年月日を登録します。次からは、開くだけで今日の運勢が見られます。</p></div></section><div class="wrap pad reg"><button class="btn" data-act="reg">生年月日を登録する</button><p class="small">生年月日は、このスマホの中だけに保存されます。</p></div>`;
+  const tabs=`<nav class="tabs">${[['today','今日の運勢'],['me','わたしの結果'],['set','設定']].map(([k,n])=>`<button data-tab="${k}" aria-current="${tab===k}">${n}</button>`).join('')}</nav>`;
   return inApp+(memory?'<p style="background:#fff3c9;padding:12px 18px;text-align:center">このブラウザでは登録を残せません。プライベートモードを切って開いてください。</p>':'')+(tab==='me'?meHtml():tab==='set'?setHtml():todayHtml())+tabs}
 function saveMe(v){me=v;memory=!store.set(ME,v);try{navigator.storage?.persist?.()}catch{}}
 const dialog=(h,p,btns)=>{over.innerHTML=`<div class="over" role="dialog" aria-modal="true" aria-label="${h}"><div><h2>${h}</h2><p>${p}</p>${btns}</div></div>`;over.querySelector('button')?.focus()};
